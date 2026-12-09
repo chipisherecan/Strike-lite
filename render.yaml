@@ -1,0 +1,12 @@
+# One-click Strike Lite online server on Render's free plan.
+# Deploy: https://render.com/deploy?repo=https://github.com/chipisherecan/Strike-lite
+services:
+  - type: web
+    name: strike-lite
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /api/realmaps
+    autoDeploy: true
