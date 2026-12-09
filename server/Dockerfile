@@ -14,8 +14,10 @@ RUN set -eux; \
     mkdir /app; unzip -q /tmp/game.zip -d /app || [ $? -eq 1 ]; \
     rm -rf /tmp/game.zip /app/node; \
     echo "$REL" | jq -r .tag_name > /app/.version
+COPY open-patch.mjs /tmp/open-patch.mjs
+RUN node /tmp/open-patch.mjs /app/server.js && node --check /app/server.js
 WORKDIR /app
 # listen on all interfaces; this server is the public one, so never send players elsewhere
-ENV NODE_ENV=production STRIKE_LAN=1 STRIKE_PUBLIC_SERVER=off PORT=10000
+ENV NODE_ENV=production STRIKE_LAN=1 STRIKE_OPEN=1 STRIKE_PUBLIC_SERVER=off PORT=10000
 EXPOSE 10000
 CMD ["node", "server.js"]
