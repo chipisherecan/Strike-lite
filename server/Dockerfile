@@ -3,10 +3,11 @@
 FROM node:22-slim
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip jq ca-certificates && rm -rf /var/lib/apt/lists/*
 ARG REPO=chipisherecan/Strike-lite
-# CACHEBUST changes on every build so each deploy fetches the newest release
-ARG CACHEBUST=1
+# Docker fetches this URL on every build and reuses the cached download below only if it is unchanged,
+# so a rebuild after a new release always gets that release (a fixed ARG CACHEBUST never did)
+ADD https://api.github.com/repos/$REPO/releases/latest /tmp/release.json
 RUN set -eux; \
-    REL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest"); \
+    REL=$(cat /tmp/release.json); rm /tmp/release.json; \
     ZIP=$(echo "$REL" | jq -r '.assets[] | select(.name=="strike-lite-game.zip") | .browser_download_url'); \
     SHA=$(echo "$REL" | jq -r '.assets[] | select(.name=="strike-lite-game.zip.sha256") | .browser_download_url'); \
     curl -fsSL "$ZIP" -o /tmp/game.zip; \
